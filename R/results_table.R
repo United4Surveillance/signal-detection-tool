@@ -244,7 +244,6 @@ prepare_signals_table <- function(data,
       dplyr::mutate(`Year-Week` = sprintf("%04d-W%02d", year, week))
 
     period_col <- "Year-Week"
-
   } else if ("month" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "month", "cases"))
 
@@ -274,7 +273,7 @@ prepare_signals_table <- function(data,
         "week",
         "month"
       ))
-    )%>%
+    ) %>%
     dplyr::relocate(
       dplyr::any_of(c(
         "category",
