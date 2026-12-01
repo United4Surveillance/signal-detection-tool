@@ -15,7 +15,8 @@ prepare_signals_table(data, signals_only = TRUE)
 data.frame
 }
 \description{
-This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None. It can
+This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None.
+The columns week/month and year are then combined into one marker expressing the duration of the signal. It can
 filter the data based on the `signals_only` parameter giving back only those time units where a signal was found.
 }
 \examples{

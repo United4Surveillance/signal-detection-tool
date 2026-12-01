@@ -198,7 +198,7 @@ mod_tabpanel_linelist_server <- function(
 
       if (nrow(signals) > 0) {
         signals <- signals %>%
-          dplyr::mutate(signal_id = 1:dplyr::n(), .before = 1)
+          dplyr::mutate(signal_id = 1:dplyr::n())
       }
 
       if (nrow(signals) == 0) {

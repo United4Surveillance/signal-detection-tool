@@ -110,7 +110,11 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
     dplyr::rename_all(~ stringr::str_to_title(.x)) %>%
     dplyr::mutate(dplyr::across(dplyr::where(is.double), round, digits = 2)) %>%
     dplyr::mutate(dplyr::across(dplyr::where(is.character), as.factor)) %>%
-    dplyr::relocate(dplyr::where(is.factor))
+    dplyr::relocate(dplyr::where(is.factor)) %>%
+    dplyr::relocate(
+      dplyr::any_of(c("Category", "Stratum", "Signal_id")),
+      .before = 1
+    )
 
   # get which columns contain floats
   float_columns <- get_float_columns(data)
@@ -202,7 +206,8 @@ convert_columns_integer <- function(data, columns_to_convert) {
 
 #' Prepare the signal detection results for creation of table with results
 #'
-#' This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None. It can
+#' This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None.
+#' The columns week/month and year are then combined into one marker expressing the duration of the signal. It can
 #' filter the data based on the `signals_only` parameter giving back only those time units where a signal was found.
 #'
 #' @param data data.frame containing signals from \link{get_signals}
@@ -234,8 +239,19 @@ prepare_signals_table <- function(data,
   # convert for styling later on
   if ("week" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "week", "cases"))
+
+    data <- data %>%
+      dplyr::mutate(`Year-Week` = sprintf("%04d-W%02d", year, week))
+
+    period_col <- "Year-Week"
+
   } else if ("month" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "month", "cases"))
+
+    data <- data %>%
+      dplyr::mutate(`Year-Month` = sprintf("%04d-%02d", year, month))
+
+    period_col <- "Year-Month"
   }
 
   data <- data %>%
@@ -243,8 +259,39 @@ prepare_signals_table <- function(data,
     dplyr::rename(threshold = upperbound)
 
   data <- data %>% dplyr::filter(!is.na(threshold))
+
   if (signals_only) {
     data <- data %>% dplyr::filter(alarms)
+  }
+
+  # remove unnecessary variables
+  data <- data %>%
+    dplyr::select(
+      -dplyr::any_of(c(
+        "alpha_upper",
+        "time_unit",
+        "year",
+        "week",
+        "month"
+      ))
+    )%>%
+    dplyr::relocate(
+      dplyr::any_of(c(
+        "category",
+        "signal_id",
+        period_col,
+        "score",
+        "cases",
+        "expected",
+        "threshold",
+        "cases_in_outbreak"
+      ))
+    )
+
+  # Remove expected column if all values are missing: E. g. when using CUSUM
+  if ("expected" %in% names(data) && all(is.na(data$expected))) {
+    data <- data %>%
+      dplyr::select(-expected)
   }
 
   data
