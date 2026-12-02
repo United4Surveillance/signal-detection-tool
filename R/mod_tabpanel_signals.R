@@ -116,19 +116,18 @@ mod_tabpanel_signals_server <- function(
               bslib::card(
                 shiny::h1("Signals by stratum"),
                 shiny::uiOutput(ns("plot_table_stratas")),
-                bslib::layout_columns(
-                  shiny::uiOutput(ns("alarm_button")),
-                  if ("subtype" %in% strat_vars()) {
-                    value_subtyp_f <- isolate(input$subtype_filter) # midway solution, capture the previous value before rerendering the UI
-                    shinyWidgets::materialSwitch(
-                      inputId = ns("subtype_filter"),
-                      label = "Show all subtypes\n(include those with 0 cases in detection period)",
-                      value = value_subtyp_f,
-                      right = TRUE,
-                      status = "primary"
-                    )
-                  }
-                )
+                shiny::uiOutput(ns("alarm_button")),
+                if ("subtype" %in% strat_vars()) {
+                  value_subtyp_f <- isolate(input$subtype_filter) # midway solution, capture the previous value before rerendering the UI
+                  if(is.null(value_subtyp_f)) {value_subtyp_f <- TRUE} # force it to be TRUE when rendering it first time
+                  shinyWidgets::materialSwitch(
+                    inputId = ns("subtype_filter"),
+                    label = "Only show subtypes with cases in the detection period",
+                    value = value_subtyp_f,
+                    right = TRUE,
+                    status = "primary"
+                  )
+                }
               )
             )
           },
@@ -248,7 +247,7 @@ mod_tabpanel_signals_server <- function(
           dplyr::filter(.data$category == "subtype", !is.na(.data$alarms)) %>%
           dplyr::count(.data$stratum, wt = .data$cases)
 
-        if (subtype_filter() == FALSE) {
+        if (isTRUE(input$subtype_filter)) {
           sel_subtypes <- sel_subtypes %>%
             dplyr::filter(.data$n > 0) %>%
             dplyr::pull(.data$stratum)
@@ -336,16 +335,6 @@ mod_tabpanel_signals_server <- function(
       }
 
       toggle_numbers
-    })
-
-    subtype_filter <- shiny::reactive({
-      toggle_subtype <- input$subtype_filter
-      # Default to FALSE if toggle_numbers is NULL
-      if (is.null(toggle_subtype)) {
-        toggle_subtype <- FALSE
-      }
-
-      toggle_subtype
     })
 
     output$plot_table_stratas <- shiny::renderUI({
