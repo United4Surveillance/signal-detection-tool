@@ -119,7 +119,9 @@ mod_tabpanel_signals_server <- function(
                 shiny::uiOutput(ns("alarm_button")),
                 if ("subtype" %in% strat_vars()) {
                   value_subtyp_f <- isolate(input$subtype_filter) # midway solution, capture the previous value before rerendering the UI
-                  if(is.null(value_subtyp_f)) {value_subtyp_f <- TRUE} # force it to be TRUE when rendering it first time
+                  if (is.null(value_subtyp_f)) {
+                    value_subtyp_f <- TRUE
+                  } # force it to be TRUE when rendering it first time
                   shinyWidgets::materialSwitch(
                     inputId = ns("subtype_filter"),
                     label = "Only show subtypes with cases in the detection period",
