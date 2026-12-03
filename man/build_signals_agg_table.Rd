@@ -29,7 +29,7 @@ This function combines the preparation of the aggregated signals data.frame with
 signals_agg <- input_example \%>\%
   preprocess_data() \%>\%
   get_signals(stratification = c("age_group", "sex")) \%>\%
-  aggregate_signals(number_of_time_units = 6) \%>\%
+  aggregate_signals(number_of_time_units = 6, time_unit = "weekly") \%>\%
   filter(category == "age_group")
 signals_agg_table <- build_signals_agg_table(signals_agg, format = "data.frame")
 signals_agg_table
