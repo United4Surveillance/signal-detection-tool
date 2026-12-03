@@ -477,7 +477,7 @@ run_report <- function(
     </script>',
       logo_data
     )
-    logo_html <- file.path(rmd_dir, "injected_logo.html")
+    logo_html <- file.path(temp_dir, "injected_logo.html")
     writeLines(js_code, logo_html)
 
     # use the default U4S theme if none is specified
