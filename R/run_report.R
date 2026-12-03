@@ -568,7 +568,8 @@ run_report <- function(
         output_format = output_format_s,
         params = pathogen_report_params,
         output_file = patho_f,
-        output_dir = file.path(temp_dir, "report_pages")
+        output_dir = file.path(temp_dir, "report_pages"),
+        intermediate_dir = temp_dir
       )
 
       for (ctg in strata_per_path) {
@@ -595,7 +596,8 @@ run_report <- function(
           output_format = output_format_s,
           params = strata_report_params,
           output_file = paste(patho_f, ctg, sep = "-"),
-          output_dir = file.path(temp_dir, "report_pages")
+          output_dir = file.path(temp_dir, "report_pages"),
+          intermediate_dir = temp_dir
         )
       }
     }
@@ -605,7 +607,8 @@ run_report <- function(
       output_format = output_format,
       params = report_params,
       output_file = "SignalDetectionReport.html",
-      output_dir = temp_dir
+      output_dir = temp_dir,
+      intermediate_dir = temp_dir
     )
 
     # name for zip file
@@ -630,7 +633,8 @@ run_report <- function(
       output_format = output_format,
       params = report_params,
       output_file = output_file,
-      output_dir = output_dir
+      output_dir = output_dir,
+      intermediate_dir = temp_dir
     )
   }
 }
