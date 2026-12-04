@@ -18,9 +18,9 @@ build_signals_table(
 \item{signals_only}{Logical indicating whether to filter the signal results to include only the time units when a signal was generated (default is TRUE). If set to TRUE, the signals column is removed from the table. When FALSE the signals column is kept to distinguish the time units with and without alarms.}
 
 \item{format}{Character specifying the output format. Must be one of:
- - `"data.frame"`: A standard R data frame.
- - `"DataTable"`: An interactive table using the DataTable library.
- - `"Flextable"`: A formatted table suitable for reporting,i.e. word documents.
+ - `"data.frame"`: A standard R data frame without the adjustments applied by \link{format_table}.
+ - `"DataTable"`: An interactive table using the DataTable library. Formatting and column adjustments are applied by \link{format_table}.
+ - `"Flextable"`: A formatted table suitable for reporting,i.e. word documents. Formatting and column adjustments are applied by \link{format_table}.
 Default is "DataTable".}
 
 \item{dt_selection_type}{String controlling the DataTable selection argument. Expected values are "multiple", "single", "none" (default is 'single').}

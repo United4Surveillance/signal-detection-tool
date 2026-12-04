@@ -33,8 +33,10 @@ get_float_columns <- function(data) {
 
 #' Format the signal results to an interactive or static table
 #'
-#' This function creates an interactive DataTable or a static gt table depending
-#' on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm. It makes the table downloadable as CSV, Excel, PDF.
+#' This function creates an interactive DataTable or a static flextable depending
+#' on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm.
+#' For tables containing individual time units, year and week/month are combined into a single column. For biweekly periods, both calendar weeks are displayed. Redundant columns and the expected column, if all its values are missing, are removed.
+#' It makes the table downloadable as CSV, Excel, PDF.
 #'
 #' @param data A data frame.
 #'
@@ -43,7 +45,7 @@ get_float_columns <- function(data) {
 #'   DataTable (default is TRUE).
 #' @param dt_selection_type String controlling the DataTable selection argument. Expected values are "multiple", "single", "none" (default is 'single').
 #' @param page_length integer indicating number of elements per DataTable page. Default is 10
-#' @return An interactive DataTable or a static gt table, depending on the value
+#' @return An interactive DataTable or a static flextable, depending on the value
 #'   of `interactive`.
 #'
 #' @examples
@@ -96,7 +98,7 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
   }
 
   # remove columns which were added for the visualisation of the timeseries but we do not want to have for the table
-  data <- data %>% dplyr::select(-dplyr::one_of("expected_pad", "upperbound_pad", "first_alarm_nonNA"))
+  data <- data %>% dplyr::select(-dplyr::any_of(c("expected_pad", "upperbound_pad", "first_alarm_nonNA")))
 
   # when it is already a factor we do care about NA to unknown before
   if (!is.factor(data$stratum)) {
@@ -105,12 +107,76 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
       dplyr::mutate(stratum = dplyr::if_else(category != "None", tidyr::replace_na(stratum, "unknown"), stratum))
   }
 
+  # Combine year and week/month for formatted tables
+  if (all(c("year", "week") %in% names(data))) {
+    data <- data %>%
+      dplyr::mutate(
+        `Year-Week` = sprintf("%04d-W%02d", year, week)
+      )
+
+    if ("time_unit" %in% names(data)) {
+      biweekly_rows <- which(data$time_unit == "biweekly" & !is.na(data$year) & !is.na(data$week))
+
+      if (length(biweekly_rows) > 0) {
+        start <- ISOweek::ISOweek2date(paste0(data$`Year-Week`[biweekly_rows], "-1"))
+
+        end_week <- substr(ISOweek::date2ISOweek(start + 7), 1, 8)
+
+        data$`Year-Week`[biweekly_rows] <- paste(
+          data$`Year-Week`[biweekly_rows],
+          end_week,
+          sep = " - "
+        )
+      }
+    }
+  } else if (all(c("year", "month") %in% names(data))) {
+    data <- data %>%
+      dplyr::mutate(
+        `Year-Month` = sprintf("%04d-%02d", year, month)
+      )
+  }
+
+  # Remove unnecessary variables
+  data <- data %>%
+    dplyr::select(
+      -dplyr::any_of(c(
+        "alpha_upper",
+        "time_unit",
+        "year",
+        "week",
+        "month"
+      ))
+    ) %>%
+    dplyr::relocate(
+      dplyr::any_of(c(
+        "category",
+        "signal_id",
+        "Year-Week",
+        "Year-Month",
+        "score",
+        "cases",
+        "expected",
+        "threshold",
+        "Cases in outbreak"
+      ))
+    )
+
+  # Remove expected column if all values are missing
+  if ("expected" %in% names(data) && all(is.na(data$expected))) {
+    data <- data %>%
+      dplyr::select(-expected)
+  }
+
   data <- data %>%
     dplyr::select(-dplyr::one_of(c("number_of_time_units", "method"))) %>%
     dplyr::rename_all(~ stringr::str_to_title(.x)) %>%
     dplyr::mutate(dplyr::across(dplyr::where(is.double), round, digits = 2)) %>%
     dplyr::mutate(dplyr::across(dplyr::where(is.character), as.factor)) %>%
-    dplyr::relocate(dplyr::where(is.factor))
+    dplyr::relocate(dplyr::where(is.factor)) %>%
+    dplyr::relocate(
+      dplyr::any_of(c("Category", "Stratum", "Signal_id")),
+      .before = 1
+    )
 
   # get which columns contain floats
   float_columns <- get_float_columns(data)
@@ -202,7 +268,9 @@ convert_columns_integer <- function(data, columns_to_convert) {
 
 #' Prepare the signal detection results for creation of table with results
 #'
-#' This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None. It can
+#' This function converts the columns week or month, year and cases to
+#' integers, renames columns and replaces missing categories with "None".
+#' Year and week/month are retained as separate columns. It can
 #' filter the data based on the `signals_only` parameter giving back only those time units where a signal was found.
 #'
 #' @param data data.frame containing signals from \link{get_signals}
@@ -230,8 +298,6 @@ prepare_signals_table <- function(data,
     combine = "or"
   )
 
-  # Somehow columns are of type double when the should be integers
-  # convert for styling later on
   if ("week" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "week", "cases"))
   } else if ("month" %in% names(data)) {
@@ -243,6 +309,7 @@ prepare_signals_table <- function(data,
     dplyr::rename(threshold = upperbound)
 
   data <- data %>% dplyr::filter(!is.na(threshold))
+
   if (signals_only) {
     data <- data %>% dplyr::filter(alarms)
   }
@@ -258,9 +325,9 @@ prepare_signals_table <- function(data,
 #' @param signal_results data.frame containing signals from \link{get_signals}
 #' @param signals_only Logical indicating whether to filter the signal results to include only the time units when a signal was generated (default is TRUE). If set to TRUE, the signals column is removed from the table. When FALSE the signals column is kept to distinguish the time units with and without alarms.
 #' @param format Character specifying the output format. Must be one of:
-#'   - `"data.frame"`: A standard R data frame.
-#'   - `"DataTable"`: An interactive table using the DataTable library.
-#'   - `"Flextable"`: A formatted table suitable for reporting,i.e. word documents.
+#'   - `"data.frame"`: A standard R data frame without the adjustments applied by \link{format_table}.
+#'   - `"DataTable"`: An interactive table using the DataTable library. Formatting and column adjustments are applied by \link{format_table}.
+#'   - `"Flextable"`: A formatted table suitable for reporting,i.e. word documents. Formatting and column adjustments are applied by \link{format_table}.
 #'  Default is "DataTable".
 #' @param page_length integer indicating number of elements per DataTable page. Default is 10
 #'
@@ -408,7 +475,7 @@ prepare_signals_agg_table <- function(signals_agg) {
 #' signals_agg <- input_example %>%
 #'   preprocess_data() %>%
 #'   get_signals(stratification = c("age_group", "sex")) %>%
-#'   aggregate_signals(number_of_time_units = 6) %>%
+#'   aggregate_signals(number_of_time_units = 6, time_unit = "weekly") %>%
 #'   filter(category == "age_group")
 #' signals_agg_table <- build_signals_agg_table(signals_agg, format = "data.frame")
 #' signals_agg_table

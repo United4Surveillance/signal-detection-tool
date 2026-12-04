@@ -25,12 +25,14 @@ DataTable (default is TRUE).}
 \item{page_length}{integer indicating number of elements per DataTable page. Default is 10}
 }
 \value{
-An interactive DataTable or a static gt table, depending on the value
+An interactive DataTable or a static flextable, depending on the value
   of `interactive`.
 }
 \description{
-This function creates an interactive DataTable or a static gt table depending
-on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm. It makes the table downloadable as CSV, Excel, PDF.
+This function creates an interactive DataTable or a static flextable depending
+on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm.
+For tables containing individual time units, year and week/month are combined into a single column. For biweekly periods, both calendar weeks are displayed. Redundant columns and the expected column, if all its values are missing, are removed.
+It makes the table downloadable as CSV, Excel, PDF.
 }
 \examples{
 \dontrun{
