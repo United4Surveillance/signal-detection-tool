@@ -302,6 +302,7 @@ prepare_signals_table <- function(data,
 
   if ("week" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "week", "cases"))
+
   } else if ("month" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "month", "cases"))
   }
