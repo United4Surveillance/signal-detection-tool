@@ -115,7 +115,6 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
       )
 
     if ("time_unit" %in% names(data)) {
-
       biweekly_rows <- which(data$time_unit == "biweekly" & !is.na(data$year) & !is.na(data$week))
 
       if (length(biweekly_rows) > 0) {
@@ -130,7 +129,6 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
         )
       }
     }
-
   } else if (all(c("year", "month") %in% names(data))) {
     data <- data %>%
       dplyr::mutate(
@@ -302,7 +300,6 @@ prepare_signals_table <- function(data,
 
   if ("week" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "week", "cases"))
-
   } else if ("month" %in% names(data)) {
     data <- convert_columns_integer(data, c("year", "month", "cases"))
   }
