@@ -33,8 +33,10 @@ get_float_columns <- function(data) {
 
 #' Format the signal results to an interactive or static table
 #'
-#' This function creates an interactive DataTable or a static gt table depending
-#' on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm. It makes the table downloadable as CSV, Excel, PDF.
+#' This function creates an interactive DataTable or a static flextable depending
+#' on the value of the `interactive` parameter. It takes the stratum and category columns and transforms those to be headers of sections containing all signal results for these strata. It colors rows red for tables containing the any_alarms column when there was >= 1 alarm.
+#' For tables containing individual time units, year and week/month are combined into a single column. For biweekly periods, both calendar weeks are displayed. Redundant columns and the expected column, if all its values are missing, are removed.
+#' It makes the table downloadable as CSV, Excel, PDF.
 #'
 #' @param data A data frame.
 #'
@@ -43,7 +45,7 @@ get_float_columns <- function(data) {
 #'   DataTable (default is TRUE).
 #' @param dt_selection_type String controlling the DataTable selection argument. Expected values are "multiple", "single", "none" (default is 'single').
 #' @param page_length integer indicating number of elements per DataTable page. Default is 10
-#' @return An interactive DataTable or a static gt table, depending on the value
+#' @return An interactive DataTable or a static flextable, depending on the value
 #'   of `interactive`.
 #'
 #' @examples
@@ -268,8 +270,9 @@ convert_columns_integer <- function(data, columns_to_convert) {
 
 #' Prepare the signal detection results for creation of table with results
 #'
-#' This function converts the columns week or month, year and cases to integer, columns are renamed and category with NA is replaced by None.
-#' The columns week/month and year are then combined into one marker expressing the duration of the signal. It can
+#' This function converts the columns week or month, year and cases to
+#' integers, renames columns and replaces missing categories with "None".
+#' Year and week/month are retained as separate columns. It can
 #' filter the data based on the `signals_only` parameter giving back only those time units where a signal was found.
 #'
 #' @param data data.frame containing signals from \link{get_signals}
