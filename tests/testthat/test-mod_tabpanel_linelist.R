@@ -15,15 +15,17 @@ test_that("comparison output waits for the case linelist and summary", {
     errors_detected = function() FALSE,
     number_of_time_units_input_valid = function() TRUE,
     no_algorithm_possible = function() FALSE,
-    signals_padded = function() data.frame(
-      alarms = TRUE,
-      category = NA_character_,
-      time_unit = "weekly",
-      year = 2024L,
-      week = 1L,
-      score = 2,
-      cases = 1L
-    ),
+    signals_padded = function() {
+      data.frame(
+        alarms = TRUE,
+        category = NA_character_,
+        time_unit = "weekly",
+        year = 2024L,
+        week = 1L,
+        score = 2,
+        cases = 1L
+      )
+    },
     pathogen_vars = function() NULL
   ), {
     session$setInputs(show_signals_padded_rows_selected = 1L)
