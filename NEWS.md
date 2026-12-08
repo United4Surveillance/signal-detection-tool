@@ -1,4 +1,4 @@
-* Fixed the Comparisons table in the linelist tab so it waits for case data and comparison results before rendering.
+* Fixed `shiny::req()` checks in the linelist comparison table
 
 # SignalDetectionTool 0.13.1
 * Bug fix in `pad_signals()` that required optional column 'cases_in_outbreak' to work, usage of FarringtonFlexible did not work if this column was not part of the input data
