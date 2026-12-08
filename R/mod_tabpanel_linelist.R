@@ -531,13 +531,13 @@ mod_tabpanel_linelist_server <- function(
     })
 
     comparisons_table <- shiny::reactive({
-      req(cases_linelist)
+      shiny::req(cases_linelist())
 
       build_comparison_summary(cases_linelist())
     })
 
     output$comparisons_tbl <- DT::renderDT({
-      req(comparisons_table)
+      shiny::req(comparisons_table())
 
       DT::datatable(
         comparisons_table(),
