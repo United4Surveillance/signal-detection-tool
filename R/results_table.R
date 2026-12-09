@@ -115,7 +115,7 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
       )
 
     if ("time_unit" %in% names(data)) {
-      biweekly_rows <- which(data$time_unit == "biweekly" & !is.na(data$year) & !is.na(data$week))
+      biweekly_rows <- which(data$time_unit == "biweekly" & !is.na(data$year) & !is.na(data$week) & data$week != 53L)
 
       if (length(biweekly_rows) > 0) {
         start <- ISOweek::ISOweek2date(paste0(data$`Year-Week`[biweekly_rows], "-1"))
