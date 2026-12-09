@@ -66,6 +66,16 @@ Using this tool, it is only possible to perform signal detection upon one kind o
 
 Select the time unit for aggregating case counts. Cases can be aggregated weekly, biweekly, or monthly.
 
+- **Weekly:** Cases are aggregated by ISO calendar week (Monday to Sunday).
+
+- **Biweekly:** Cases are aggregated over pairs of consecutive ISO
+  calendar weeks within each ISO year, starting with week 1.
+  In years with 53 ISO calendar weeks, week 53 is treated as
+  a separate one-week period.
+
+- **Monthly:** Cases are aggregated by calendar month, from the
+  first to the last day of each month.
+
 ### Time period extension
 
 By default, the selected time period ranges from the first date of the linelist to its end date. If no cases have been reported in the most recent weeks, the app automatically uses the last week (or selected time unit) with reported cases as the end date. This means that recent weeks with zero cases are not included in the analysis by default.
