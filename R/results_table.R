@@ -111,28 +111,25 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
   if (all(c("year", "week") %in% names(data))) {
     data <- data %>%
       dplyr::mutate(
-        `Year-Week` = sprintf("%04d-W%02d", year, week)
+        `Week-Year` = sprintf("W%02d-%d", week, year)
       )
 
     if ("time_unit" %in% names(data)) {
       biweekly_rows <- which(data$time_unit == "biweekly" & !is.na(data$year) & !is.na(data$week) & data$week != 53L)
 
       if (length(biweekly_rows) > 0) {
-        start <- ISOweek::ISOweek2date(paste0(data$`Year-Week`[biweekly_rows], "-1"))
-
-        end_week <- substr(ISOweek::date2ISOweek(start + 7), 1, 8)
-
-        data$`Year-Week`[biweekly_rows] <- paste(
-          data$`Year-Week`[biweekly_rows],
-          end_week,
-          sep = " - "
+        data$`Week-Year`[biweekly_rows] <- sprintf(
+          "W%02d-%02d-%d",
+          data$week[biweekly_rows],
+          data$week[biweekly_rows] + 1L,
+          data$year[biweekly_rows]
         )
       }
     }
   } else if (all(c("year", "month") %in% names(data))) {
     data <- data %>%
       dplyr::mutate(
-        `Year-Month` = sprintf("%04d-%02d", year, month)
+        `Month-Year` = sprintf("%02d-%d", month, year)
       )
   }
 
@@ -151,8 +148,8 @@ format_table <- function(data, signals_only = TRUE, interactive = TRUE,
       dplyr::any_of(c(
         "category",
         "signal_id",
-        "Year-Week",
-        "Year-Month",
+        "Week-Year",
+        "Month-Year",
         "score",
         "cases",
         "expected",
